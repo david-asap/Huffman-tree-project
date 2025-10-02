@@ -1,0 +1,88 @@
+1. **Structuri de date**
+`struct heap_node` - Nod al arborelui
+
+`struct minHeap` -Reprezentare array-based a unui min-heap
+
+*Coada pentru BFS*
+
+`struct QueueNode` { heap_node *tree_node; QueueNode *next; }
+
+`struct Queue` { QueueNode *front, *rear; }
+
+2. **Citire si initializare**
+`read_input(int no_sat, int frec[], char **name, FILE *in)`
+    *Citeste no_sat perechi frecventa nume din fisier si face strdup pentru fiecare nume.
+
+`create_min_heap(int no_sat)`
+    *Aloca si initializeaza un minHeap cu capacitatea no_sat; size = 0.
+
+`create_node(int frec, char *name)`
+    *Creeaza un heap_node cu campurile initiate (frecventa, nume duplicat, copii NULL).
+
+3. **Operatii Min-Heap**
+`compareHeapNodes(const void *p1, const void *p2)`
+    *Comparatie pentru qsort
+
+`sort_min_heap(minHeap *h, int idx)`
+    *„Heapify-down” de la pozitia idx, mentinand proprietatea de min-heap.
+
+`insert_minHeap(minHeap *h, heap_node *node)`
+Adauga node la final, apoi
+    *qsort pe intreg vectorul
+    *sort_min_heap(h, 0) pentru corectare
+
+`remove_min(minHeap *h)`
+    *Scoate si returneaza elementul minim (radacina), muta ultimul nod in pozitia 0 si face sort_min_heap(h, 0).
+
+4. **Constructia arborelui binar**
+`create_bt(int no_sat, int frec[], char **name)`
+    *Construieste un min-heap din toate nodurile initiale.
+    *Extrage primele 2 cele mai mici valori
+    *Creeaza nod nou cu freq = suma, name = concat(left->name, right->name) si il insereaza in min Heap
+    *Returneaza radacina finala.
+
+5. **Operatii pe arbore**
+*BFS*
+*createQueue(), enqueue(), dequeue(), isEmpty(), freeQueue()
+
+`bfs(heap_node *root, FILE *out)`
+    *Parcurgere nivel cu nivel, folosind un marker NULL pentru delimitarea nivelelor. Afiseaza freq-name cu spatiu, apoi linie noua la schimbarea nivelului.
+
+*Decodificare*
+
+`decode(heap_node *root, FILE *in, FILE *out)`
+    *Pentru fiecare sir de biti: parcurge de la root, 0→stanga, 1→dreapta; la intalnirea frunzei, tipareste name, apoi reia de la radacina.
+
+*Codificare*
+
+`DFS(const char *leaf, heap_node *node, char **code, int depth)`
+    *Gaseste recursiv frunza cu numele leaf, construind codul in *code (0/1) la fiecare nivel.
+
+`codify(heap_node *root, FILE *in, FILE *out)`
+    *Pentru fiecare nume cerut, apeleaza DFS si tipareste codul obtinut.
+
+*LCA (Lowest Common Ancestor)*
+
+`findNode(heap_node *root, const char *name)`
+    *Gaseste nodul cu acel name in arbore (cautare recursiva).
+
+`find_nodeByName(heap_node *root, heap_node *n1, heap_node *n2)`
+    *Intoarce LCA-ul pentru n1 si n2 prin parcurgere recursiva.
+
+`read_children_lca(heap_node *root, FILE *in, FILE *out)`
+    *Citeste o secventa de sateliti si, pentru fiecare pereche succesiva, actualizeaza nodul de referinta cu LCA-ul anterior; la final tipareste numele rezultat.
+
+6. **Curatare memorie**
+`free_node(heap_node *node)`
+    *Elibereaza node->name si pe node.
+
+`free_bt(heap_node *root)`
+    *Parcurgere BFS si free_node pentru toate nodurile.
+
+`free_memory(heap_node *root, char **name, int no_sat)`
+    *Apeleaza free_bt, elibereaza vectorul name[i] si apoi name.
+
+7. **Puncte cheie**
+*Toate alocarile (malloc, strdup) sunt verificate pentru NULL.
+*Compararile la egalitate de frecventa folosesc lexicografie pe prefix comun.
+*Cod modular: helper-ele se ocupa de structuri si algoritmi, sateliti.c doar de fluxul programului si alegerea task-ului.
